@@ -31,6 +31,10 @@ Proof Arcade currently contains 18 stations:
 | Wave Lab | Manipulate amplitude, frequency, wavelength, phase, and interference |
 | Orbit | Experiment with a simplified inverse-square gravity model |
 
+## Optional mathematics labs
+
+[Open the independent math workbench shelf](https://michaelwave369.github.io/ProofArcade/tools/index.html) from the lobby's **Optional math labs** link. SamplingLab369 compares deterministic seeded invented selection counts with ideal expected counts; MapProjection369 compares ideal-sphere formulas, local mathematical distortion and inverse checks using invented points. Neither is a nineteenth or twentieth station, advances progression, shares data with the Arcade or uses its game/audio/renderer systems. No gambling, population inference, geography or navigation. Both are original MIT static tools with manual local-file exports.
+
 ## Design principles
 
 - **Arcade first, mathematics underneath.** The interaction should feel like a game, not an LMS.

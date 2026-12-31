@@ -1,0 +1,7 @@
+# SamplingLab369
+
+Offline original deterministic teaching lab: four invented categories; compare equal category weights 1:1:1:1 with explicitly entered positive integer weights. Draw with replacement. This is not gambling, real-world inference, random-number certification or prediction, and not an arbitrary-data profiler.
+
+Choose uint32 seed (including zero), 1–10000 draws/lane, four weights 1–100. Each lane restarts at the same seed, not an independent experimental sample. LCG: state=(1664525*state+1013904223) mod 2^32, 32-bit arithmetic; reject states at/above the greatest multiple of the weight total below or equal to 2^32, then index by equal-width quotient buckets and cumulative weights; maximum 64 attempts/draw, fail closed. The LCG has correlations (notably its low-order bits), so observed frequencies are teaching outputs and not guarantees of statistical randomness, sampling representativeness, or causal relationships. Ideal expected counts are exact rational expressions from declared weights; no p-values, confidence intervals, or inferred real-world quantities.
+
+Open index.html. No dependencies, network, accounts, storage, or telemetry. Draft edits block export. CSV only fixed category tokens and bounded integers. Canonical JSON backup includes the experiment inputs, counts and terminal states, verifies integrity and recomputes the report on restore; no authenticity claim. Strict selected raw UTF-8 bytes; BOM and malformed/noncanonical content refused. Stale selection/edit races refused. Run `node --test test.cjs`. MIT.

@@ -1,0 +1,18 @@
+(function(root){"use strict";
+const K=Math.PI/180,MODES=["PLATE_CARREE","MERCATOR","EQUAL_AREA"],MAXLAT=80,MAXLON=180,SCHEMA="mapprojection369.backup.v1";
+function req(v,m){if(!v)throw Error(m);}
+function keys(x,k){return x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).join("|")===k.join("|");}
+function integer(v,l,h){return Number.isInteger(v)&&!Object.is(v,-0)&&v>=l&&v<=h;}
+function normalize(p){req(keys(p,["points"])&&Array.isArray(p.points)&&p.points.length>=1&&p.points.length<=12,"Invalid point set");let ids=new Set();return {points:p.points.map(x=>{req(keys(x,["id","lat","lon"])&&typeof x.id==="string"&&/^[A-Z][A-Z0-9_-]{0,23}$/.test(x.id)&&!ids.has(x.id)&&integer(x.lat,-80,80)&&integer(x.lon,-180,180),"Invalid unique alias or whole-degree common bounds");ids.add(x.id);return {id:x.id,lat:x.lat,lon:x.lon};})};}
+function project(mode,lat,lon){req(MODES.includes(mode)&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=MAXLAT&&Math.abs(lon)<=MAXLON,"Outside common bounded sphere domain");let phi=lat*K,lambda=lon*K,c=Math.cos(phi),y,h=1/c,v;if(mode==="PLATE_CARREE"){y=phi;v=1;}else if(mode==="MERCATOR"){y=Math.asinh(Math.tan(phi));v=h;}else{y=Math.sin(phi);v=c;}return {x:lambda,y,parallelScale:h,meridianScale:v,areaScale:h*v};}
+function inverse(mode,x,y){req(MODES.includes(mode)&&Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=Math.PI,"Inverse domain");let cap=project(mode,80,0).y;req(Math.abs(y)<=cap,"Outside common inverse domain");let phi=mode==="PLATE_CARREE"?y:mode==="MERCATOR"?Math.atan(Math.sinh(y)):Math.asin(y);return {lat:phi/K,lon:x/K};}
+function report(p){p=normalize(p);return {points:p.points.map(q=>({id:q.id,lat:q.lat,lon:q.lon,results:MODES.map(mode=>{let r=project(mode,q.lat,q.lon),inv=inverse(mode,r.x,r.y);return {mode,...r,roundTripErrorDeg:Math.max(Math.abs(inv.lat-q.lat),Math.abs(inv.lon-q.lon))};})}))};}
+function csv(p){return "alias,latitude_deg,longitude_deg,mode,x_unit_sphere,y_unit_sphere,parallel_scale,meridian_scale,area_scale,roundtrip_error_deg\r\n"+report(p).points.flatMap(q=>q.results.map(r=>[q.id,q.lat,q.lon,r.mode,r.x,r.y,r.parallelScale,r.meridianScale,r.areaScale,r.roundTripErrorDeg].join(","))).join("\r\n")+"\r\n";}
+function parse(s){req(typeof s==="string"&&s.length<=1000,"Point text bound");let lines=s.trim().split(/\r?\n/);return normalize({points:lines.map(line=>{let m=/^([A-Z][A-Z0-9_-]{0,23})\s+(-?(?:0|[1-9]\d{0,2}))\s+(-?(?:0|[1-9]\d{0,2}))$/.exec(line);req(m,"Enter alias latitude longitude as whole degrees");return {id:m[1],lat:Number(m[2]),lon:Number(m[3])};})});}
+async function digest(s){return Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,"0")).join("");}
+async function backup(p){let payload={schema:SCHEMA,authority:"NONE",experiment:normalize(p)};return JSON.stringify({...payload,sha256:await digest(JSON.stringify(payload))});}
+async function restore(s){req(typeof s==="string"&&s.length<=65536,"Backup bound");let e=JSON.parse(s);req(keys(e,["schema","authority","experiment","sha256"])&&e.schema===SCHEMA&&e.authority==="NONE","Backup schema");let p=normalize(e.experiment);req(await backup(p)===s,"Noncanonical or tampered backup");return p;}
+function decode(b){req(b instanceof ArrayBuffer&&b.byteLength>0&&b.byteLength<=65536,"File bound");return new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(b);}
+function sample(){return parse("A 0 0\nB 45 60\nC 75 -90");}
+const api={MODES,normalize,project,inverse,report,csv,parse,backup,restore,decode,sample};if(typeof module==="object")module.exports=api;else root.MapProjection=api;
+})(globalThis);

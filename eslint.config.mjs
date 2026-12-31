@@ -42,6 +42,16 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
+  // These exact classic-script entrypoints consume their adjacent reviewed core.js
+  // globals. Declare only the actual readonly globals; all lint rules still run.
+  {
+    files: ["public/tools/samplinglab/app.js"],
+    languageOptions: { globals: { SamplingLab: "readonly" } },
+  },
+  {
+    files: ["public/tools/mapprojection/app.js"],
+    languageOptions: { globals: { MapProjection: "readonly" } },
+  },
   // Disable rules that conflict with Prettier formatting.
   prettier,
 );
