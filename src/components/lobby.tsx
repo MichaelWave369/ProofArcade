@@ -281,6 +281,14 @@ export function Lobby({ progress, onPlay, onLab }: { progress: ArcadeProgress; o
           <button type="button" onClick={onLab} className="inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold">
             Instrument lab
           </button>
+          <a
+            href={import.meta.env.BASE_URL + "tools/index.html"}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold"
+          >
+            Optional math labs
+          </a>
         </div>
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by subject">
           <FilterChip pressed={subject === "ALL"} onClick={() => setSubject("ALL")}>
